@@ -1,13 +1,16 @@
-echo "=== ptpod policy ==="
-cat /proc/ppm/policy/ptpod_test 2>/dev/null
+echo "=== time_in_state ==="
+cat /sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state 2>/dev/null
+cat /sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state 2>/dev/null
 
-echo "=== ppm policy files ==="
-ls /proc/ppm/policy/ 2>/dev/null
+echo "=== mtk policy limit log ==="
+dmesg | grep -iE "update cpufreq limit idx|cpufreq limit" | tail -n 20
 
-echo "=== dmesg ptpod/ppm/eem ==="
-dmesg | grep -iE "ptpod|ppm update cpufreq|eem|vboot" | tail -n 40
+echo "=== who writes scaling_min_freq ==="
+grep -rIl "scaling_min_freq\|scaling_max_freq" /vendor/bin /vendor/etc /system/etc /odm /data/adb 2>/dev/null | head -n 20
+grep -rIl "1175000\|1176000" /vendor/etc /vendor/bin /system/etc /odm /data/adb 2>/dev/null | head -n 20
 
-echo "=== limits now ==="
-for p in /sys/devices/system/cpu/cpufreq/policy*; do
-  echo "$p min=$(cat $p/scaling_min_freq) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq)"
-done
+echo "=== magisk modules ==="
+ls /data/adb/modules 2>/dev/null
+
+echo "=== processes ==="
+ps -A -o NAME | grep -iE "perf|cpu|freq|boost|game|thermal|siop|dhps|samsung|magisk|tweak|fde|scene|nfs" | head -n 30
