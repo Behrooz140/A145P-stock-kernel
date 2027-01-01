@@ -1,7 +1,3 @@
-echo "=== governor ==="
-cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
-cat /sys/devices/system/cpu/cpufreq/policy6/scaling_governor 2>/dev/null
-
 echo "=== scaling now ==="
 for p in /sys/devices/system/cpu/cpufreq/policy*; do
   echo "$p min=$(cat $p/scaling_min_freq) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq) gov=$(cat $p/scaling_governor)"
@@ -10,27 +6,23 @@ done
 echo "=== ptpod ==="
 cat /proc/ppm/policy/ptpod_test 2>/dev/null
 
-echo "=== magisk module scripts mentioning freq/cpufreq ==="
-grep -rIl "cpufreq\|scaling_min\|scaling_max\|1175\|1176" /data/adb/modules 2>/dev/null
-echo "--- lines ---"
-grep -rn "cpufreq\|scaling_min\|scaling_max\|1175\|1176" /data/adb/modules 2>/dev/null | head -n 40
+echo "=== which tools ==="
+which strace ltrace logcat dumpsys 2>/dev/null
 
-echo "=== binaries containing scaling_min_freq ==="
-for f in /system/bin/perfmond /vendor/bin/thermald /system/bin/thermald /vendor/bin/thermal /system/bin/thermal /vendor/bin/thermalloadalgod /system/bin/thermalloadalgod; do
-  if [ -f "$f" ]; then
-    echo "--- $f"; grep -a -o "scaling_min_freq\|scaling_max_freq" "$f" | sort -u
-  fi
-done
-grep -rl "scaling_min_freq" /system/bin /vendor/bin /system/xbin /vendor/xbin 2>/dev/null | head
+echo "=== candidate daemons ==="
+ps -A -o PID,NAME | grep -iE "perfmond|thermal|perf" | head
 
-echo "=== thermal zones ==="
-for z in /sys/class/thermal/thermal_zone*; do
-  echo "$z: $(cat $z/type 2>/dev/null) temp=$(cat $z/temp 2>/dev/null)"
-done
+echo "=== strings context in perfmond ==="
+strings /system/bin/perfmond 2>/dev/null | grep -n -A3 -B3 "scaling_min_freq\|scaling_max_freq" | head -n 60
 
-echo "=== battery ==="
-cat /sys/class/power_supply/battery/capacity 2>/dev/null
-cat /sys/class/power_supply/battery/status 2>/dev/null
+echo "=== strings context in thermal ==="
+strings /vendor/bin/thermal 2>/dev/null | grep -n -A3 -B3 "scaling_min_freq\|scaling_max_freq" | head -n 60
 
-echo "=== dmesg perf/thermal/freq tail ==="
-dmesg | grep -iE "perfmond|thermal.*freq|cpufreq.*limit|ptpod|eem" | tail -n 30
+echo "=== strings context in thermalloadalgod ==="
+strings /vendor/bin/thermalloadalgod 2>/dev/null | grep -n -A3 -B3 "scaling_min_freq\|scaling_max_freq" | head -n 60
+
+echo "=== logcat recent for candidates ==="
+logcat -d 2>/dev/null | grep -iE "perfmond|scaling_min_freq|scaling_max_freq|cpufreq" | tail -n 40
+
+echo "=== screen state ==="
+dumpsys power 2>/dev/null | grep -iE "mWakefulness|mScreenOn|Display Power" | head
