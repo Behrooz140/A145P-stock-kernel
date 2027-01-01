@@ -2,29 +2,35 @@ echo "=== governor ==="
 cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
 cat /sys/devices/system/cpu/cpufreq/policy6/scaling_governor 2>/dev/null
 
-echo "=== policy dir files ==="
-ls /sys/devices/system/cpu/cpufreq/policy0/ 2>/dev/null
+echo "=== scaling now ==="
+for p in /sys/devices/system/cpu/cpufreq/policy*; do
+  echo "$p min=$(cat $p/scaling_min_freq) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq) gov=$(cat $p/scaling_governor)"
+done
 
-echo "=== freq_qos debugfs ==="
-ls /sys/kernel/debug/ 2>/dev/null | grep -iE "freq|qos|cpufreq|ppm"
-find /sys/kernel/debug -maxdepth 3 -iname "*qos*" 2>/dev/null | head
-find /sys/kernel/debug -maxdepth 3 -iname "*cpufreq*" 2>/dev/null | head
-for f in $(find /sys/kernel/debug -maxdepth 3 -type f 2>/dev/null | grep -iE "freq_qos|cpufreq_qos"); do echo "--- $f"; cat "$f" 2>/dev/null | head -40; done
+echo "=== ptpod ==="
+cat /proc/ppm/policy/ptpod_test 2>/dev/null
 
-echo "=== /proc/cpufreq ==="
-ls /proc/cpufreq/ 2>/dev/null
-for f in /proc/cpufreq/*; do echo "--- $f"; cat "$f" 2>/dev/null | head -40; done
+echo "=== magisk module scripts mentioning freq/cpufreq ==="
+grep -rIl "cpufreq\|scaling_min\|scaling_max\|1175\|1176" /data/adb/modules 2>/dev/null
+echo "--- lines ---"
+grep -rn "cpufreq\|scaling_min\|scaling_max\|1175\|1176" /data/adb/modules 2>/dev/null | head -n 40
 
-echo "=== time_in_state ==="
-cat /sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state 2>/dev/null
-cat /sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state 2>/dev/null
+echo "=== binaries containing scaling_min_freq ==="
+for f in /system/bin/perfmond /vendor/bin/thermald /system/bin/thermald /vendor/bin/thermal /system/bin/thermal /vendor/bin/thermalloadalgod /system/bin/thermalloadalgod; do
+  if [ -f "$f" ]; then
+    echo "--- $f"; grep -a -o "scaling_min_freq\|scaling_max_freq" "$f" | sort -u
+  fi
+done
+grep -rl "scaling_min_freq" /system/bin /vendor/bin /system/xbin /vendor/xbin 2>/dev/null | head
 
-echo "=== who writes scaling_min_freq ==="
-grep -rIl "scaling_min_freq\|scaling_max_freq" /vendor/bin /vendor/etc /system/etc /odm /data/adb 2>/dev/null | head -n 20
-grep -rIl "1175000\|1176000" /vendor/etc /vendor/bin /system/etc /odm /data/adb 2>/dev/null | head -n 20
+echo "=== thermal zones ==="
+for z in /sys/class/thermal/thermal_zone*; do
+  echo "$z: $(cat $z/type 2>/dev/null) temp=$(cat $z/temp 2>/dev/null)"
+done
 
-echo "=== magisk modules ==="
-ls /data/adb/modules 2>/dev/null
+echo "=== battery ==="
+cat /sys/class/power_supply/battery/capacity 2>/dev/null
+cat /sys/class/power_supply/battery/status 2>/dev/null
 
-echo "=== processes ==="
-ps -A -o NAME | grep -iE "perf|cpu|freq|boost|game|thermal|siop|dhps|samsung|magisk|tweak|fde|scene|nfs" | head -n 30
+echo "=== dmesg perf/thermal/freq tail ==="
+dmesg | grep -iE "perfmond|thermal.*freq|cpufreq.*limit|ptpod|eem" | tail -n 30
