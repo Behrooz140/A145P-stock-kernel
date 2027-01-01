@@ -147,12 +147,6 @@ jobs:
             --out-dir final_images
           ls -lh final_images/
 
-      - name: Upload Kernel Image
-        uses: actions/upload-artifact@v4
-        with:
-          name: A145P-Kernel-Image-Only
-          path: final_kernel/*
-
       - name: Upload Flashable Images
         uses: actions/upload-artifact@v4
         with:
@@ -160,11 +154,4 @@ jobs:
           path: |
             final_images/boot.img
             final_images/vendor_dlkm.img
-          if-no-files-found: error
-
-      - name: Upload Full Output Folder
-        uses: actions/upload-artifact@v4
-        with:
-          name: A145P-Kernel-Out
-          path: out/
           if-no-files-found: error
