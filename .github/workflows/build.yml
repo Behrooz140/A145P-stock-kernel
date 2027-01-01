@@ -128,12 +128,22 @@ jobs:
           DIST="out/target/product/a14m/obj/KLEAF_OBJ/dist"
           IMAGE_GZ="$(find "$DIST" -type f -name 'Image.gz' | head -n 1)"
           IMAGE_RAW="$(find "$DIST" -type f -name 'Image' | head -n 1)"
+          STRIP_TOOL="$(find kernel/prebuilts aosp_toolchain -type f -name llvm-objcopy 2>/dev/null | head -n 1)"
+          if [ -z "$STRIP_TOOL" ]; then
+            STRIP_TOOL="$(find kernel/prebuilts aosp_toolchain -type f -name llvm-strip 2>/dev/null | head -n 1)"
+          fi
+          if [ -z "$STRIP_TOOL" ]; then
+            echo "No llvm-objcopy or llvm-strip found"
+            exit 1
+          fi
+          echo "strip tool: $STRIP_TOOL"
           python3 .github/scripts/repack_images.py \
             --stock-boot boot.img \
             --image-gz "$IMAGE_GZ" \
             --image-raw "$IMAGE_RAW" \
             --stock-vendor-dlkm vendor_dlkm.img \
             --modules-dir "$DIST" \
+            --strip-tool "$STRIP_TOOL" \
             --out-dir final_images
           ls -lh final_images/
 
