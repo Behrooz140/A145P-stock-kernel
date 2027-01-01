@@ -1,9 +1,23 @@
+echo "=== governor ==="
+cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
+cat /sys/devices/system/cpu/cpufreq/policy6/scaling_governor 2>/dev/null
+
+echo "=== policy dir files ==="
+ls /sys/devices/system/cpu/cpufreq/policy0/ 2>/dev/null
+
+echo "=== freq_qos debugfs ==="
+ls /sys/kernel/debug/ 2>/dev/null | grep -iE "freq|qos|cpufreq|ppm"
+find /sys/kernel/debug -maxdepth 3 -iname "*qos*" 2>/dev/null | head
+find /sys/kernel/debug -maxdepth 3 -iname "*cpufreq*" 2>/dev/null | head
+for f in $(find /sys/kernel/debug -maxdepth 3 -type f 2>/dev/null | grep -iE "freq_qos|cpufreq_qos"); do echo "--- $f"; cat "$f" 2>/dev/null | head -40; done
+
+echo "=== /proc/cpufreq ==="
+ls /proc/cpufreq/ 2>/dev/null
+for f in /proc/cpufreq/*; do echo "--- $f"; cat "$f" 2>/dev/null | head -40; done
+
 echo "=== time_in_state ==="
 cat /sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state 2>/dev/null
 cat /sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state 2>/dev/null
-
-echo "=== mtk policy limit log ==="
-dmesg | grep -iE "update cpufreq limit idx|cpufreq limit" | tail -n 20
 
 echo "=== who writes scaling_min_freq ==="
 grep -rIl "scaling_min_freq\|scaling_max_freq" /vendor/bin /vendor/etc /system/etc /odm /data/adb 2>/dev/null | head -n 20
