@@ -1,22 +1,18 @@
-echo "=== powerhal_cpu_ctrl ==="
-cat /proc/powerhal_cpu_ctrl/perfserv_freq 2>/dev/null
-
-echo "=== ppm hard_userlimit ==="
-cat /proc/ppm/policy/hard_userlimit_cpu_freq 2>/dev/null
-
-echo "=== ppm userlimit ==="
-cat /proc/ppm/policy/userlimit_cpu_freq 2>/dev/null
-
-echo "=== ppm policy dir ==="
-ls -l /proc/ppm/policy/ 2>/dev/null
-
-echo "=== cpuinfo limits ==="
-for p in /sys/devices/system/cpu/cpufreq/policy*; do
-  echo "$p"
-  echo "  cpuinfo_min=$(cat $p/cpuinfo_min_freq 2>/dev/null)"
-  echo "  cpuinfo_max=$(cat $p/cpuinfo_max_freq 2>/dev/null)"
-  echo "  scaling_min=$(cat $p/scaling_min_freq 2>/dev/null)"
-  echo "  scaling_max=$(cat $p/scaling_max_freq 2>/dev/null)"
-  echo "  cur=$(cat $p/scaling_cur_freq 2>/dev/null)"
-  echo "  avail=$(cat $p/scaling_available_frequencies 2>/dev/null)"
+echo "=== touch_boost dir ==="
+ls -l /proc/touch_boost/ 2>/dev/null
+for f in /proc/touch_boost/*; do
+  [ -f "$f" ] && echo "$f = $(cat $f 2>/dev/null)"
 done
+
+echo "=== ppm sysboost ==="
+cat /proc/ppm/policy/sysboost_freq 2>/dev/null
+cat /proc/ppm/policy/sysboost_cluster_freq_limit 2>/dev/null
+cat /proc/ppm/policy/forcelimit_cpu_core 2>/dev/null
+cat /proc/ppm/policy/thermal_limit 2>/dev/null
+cat /proc/ppm/policy/lcmoff_min_freq 2>/dev/null
+
+echo "=== ppm dump_info ==="
+cat /proc/ppm/policy/dump_info 2>/dev/null
+
+echo "=== dmesg ccci/touch/fpsgo ==="
+dmesg | grep -iE "ccci: spd|touch_boost|tb_freq|fpsgo|fbt|userlimit|sysboost" | tail -n 40
