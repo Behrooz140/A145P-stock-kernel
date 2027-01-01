@@ -1,3 +1,22 @@
+echo "=== powerhal_cpu_ctrl ==="
+cat /proc/powerhal_cpu_ctrl/perfserv_freq 2>/dev/null
+
+echo "=== ppm hard_userlimit ==="
+cat /proc/ppm/policy/hard_userlimit_cpu_freq 2>/dev/null
+
+echo "=== ppm userlimit ==="
+cat /proc/ppm/policy/userlimit_cpu_freq 2>/dev/null
+
+echo "=== ppm policy dir ==="
+ls -l /proc/ppm/policy/ 2>/dev/null
+
+echo "=== cpuinfo limits ==="
 for p in /sys/devices/system/cpu/cpufreq/policy*; do
-  echo "$p gov=$(cat $p/scaling_governor) min=$(cat $p/scaling_min_freq) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq)"
+  echo "$p"
+  echo "  cpuinfo_min=$(cat $p/cpuinfo_min_freq 2>/dev/null)"
+  echo "  cpuinfo_max=$(cat $p/cpuinfo_max_freq 2>/dev/null)"
+  echo "  scaling_min=$(cat $p/scaling_min_freq 2>/dev/null)"
+  echo "  scaling_max=$(cat $p/scaling_max_freq 2>/dev/null)"
+  echo "  cur=$(cat $p/scaling_cur_freq 2>/dev/null)"
+  echo "  avail=$(cat $p/scaling_available_frequencies 2>/dev/null)"
 done
