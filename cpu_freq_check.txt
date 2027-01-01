@@ -6,15 +6,36 @@ done
 echo "=== ptpod ==="
 cat /proc/ppm/policy/ptpod_test 2>/dev/null
 
-echo "=== logcat search for 1175 / perfserv / powerhal_cpu_ctrl ==="
-logcat -d 2>/dev/null | grep -iE "1175|perfserv_freq|powerhal_cpu_ctrl|recordCPUFreqInfo" | tail -n 40
+echo "=== offsets of scaling_min_freq in binaries ==="
+for f in /system/bin/perfmond /vendor/bin/thermal /vendor/bin/thermalloadalgod; do
+  echo "--- $f"
+  grep -aob "scaling_min_freq" "$f" 2>/dev/null | head
+done
 
-echo "=== /proc/powerhal_cpu_ctrl ==="
-ls /proc/powerhal_cpu_ctrl/ 2>/dev/null
-cat /proc/powerhal_cpu_ctrl/perfserv_freq 2>/dev/null
+echo "=== context bytes around scaling_min_freq in perfmond ==="
+python3 - 2>/dev/null <<'PY'
+import re
+for f in ["/system/bin/perfmond","/vendor/bin/thermal","/vendor/bin/thermalloadalgod"]:
+    try:
+        data=open(f,"rb").read()
+    except Exception as e:
+        print(f, e); continue
+    for needle in [b"scaling_min_freq", b"scaling_max_freq"]:
+        i=0
+        while True:
+            j=data.find(needle,i)
+            if j<0: break
+            start=max(0,j-80); end=min(len(data),j+80)
+            chunk=data[start:end].replace(b"\x00",b" ").decode("latin1")
+            print(f, needle, "=>", repr(chunk))
+            i=j+1
+            if i>j+200: break
+PY
 
-echo "=== powerhal_cpu_ctrl freq_qos debug (if any) ==="
-find /sys/kernel/debug -iname "*powerhal*" 2>/dev/null
+echo "=== open fds of candidate daemons ==="
+for pid in 1214 1298 1409 1413; do
+  echo "--- pid $pid"; ls -l /proc/$pid/fd 2>/dev/null | grep -iE "cpufreq|scaling|powerhal" ; cat /proc/$pid/cmdline 2>/dev/null | tr '\0' ' '; echo
+done
 
-echo "=== strace availability ==="
-which strace 2>/dev/null; ls /system/bin/strace /vendor/bin/strace 2>/dev/null
+echo "=== fuser on scaling_min_freq ==="
+fuser -v /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>&1 | head
