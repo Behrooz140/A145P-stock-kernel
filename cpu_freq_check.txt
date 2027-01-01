@@ -1,0 +1,3 @@
+for p in /sys/devices/system/cpu/cpufreq/policy*; do
+  echo "$p gov=$(cat $p/scaling_governor) min=$(cat $p/scaling_min_freq) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq)"
+done
