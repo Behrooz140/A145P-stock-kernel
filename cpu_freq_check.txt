@@ -6,36 +6,25 @@ done
 echo "=== ptpod ==="
 cat /proc/ppm/policy/ptpod_test 2>/dev/null
 
-echo "=== offsets of scaling_min_freq in binaries ==="
-for f in /system/bin/perfmond /vendor/bin/thermal /vendor/bin/thermalloadalgod; do
-  echo "--- $f"
-  grep -aob "scaling_min_freq" "$f" 2>/dev/null | head
+echo "=== re-grep scaling_min_freq across filesystem ==="
+grep -rl "scaling_min_freq" /system /vendor /odm /data 2>/dev/null | head -n 20
+
+echo "=== grep 1175000 across filesystem (text) ==="
+grep -rl "1175000" /system /vendor /odm /data 2>/dev/null | head -n 20
+
+echo "=== processes with fd pointing to scaling_min_freq ==="
+for pid in /proc/[0-9]*; do
+  for fd in $pid/fd/*; do
+    if [ -L "$fd" ]; then
+      tgt=$(readlink "$fd" 2>/dev/null)
+      case "$tgt" in *scaling_min_freq*|*scaling_max_freq*|*perfserv_freq*)
+        echo "$pid $fd -> $tgt"
+        cat $pid/cmdline 2>/dev/null | tr '\0' ' '; echo
+        ;;
+      esac
+    fi
+  done
 done
 
-echo "=== context bytes around scaling_min_freq in perfmond ==="
-python3 - 2>/dev/null <<'PY'
-import re
-for f in ["/system/bin/perfmond","/vendor/bin/thermal","/vendor/bin/thermalloadalgod"]:
-    try:
-        data=open(f,"rb").read()
-    except Exception as e:
-        print(f, e); continue
-    for needle in [b"scaling_min_freq", b"scaling_max_freq"]:
-        i=0
-        while True:
-            j=data.find(needle,i)
-            if j<0: break
-            start=max(0,j-80); end=min(len(data),j+80)
-            chunk=data[start:end].replace(b"\x00",b" ").decode("latin1")
-            print(f, needle, "=>", repr(chunk))
-            i=j+1
-            if i>j+200: break
-PY
-
-echo "=== open fds of candidate daemons ==="
-for pid in 1214 1298 1409 1413; do
-  echo "--- pid $pid"; ls -l /proc/$pid/fd 2>/dev/null | grep -iE "cpufreq|scaling|powerhal" ; cat /proc/$pid/cmdline 2>/dev/null | tr '\0' ' '; echo
-done
-
-echo "=== fuser on scaling_min_freq ==="
-fuser -v /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>&1 | head
+echo "=== all process names ==="
+ps -A -o PID,NAME | sort -k2 | head -n 80
