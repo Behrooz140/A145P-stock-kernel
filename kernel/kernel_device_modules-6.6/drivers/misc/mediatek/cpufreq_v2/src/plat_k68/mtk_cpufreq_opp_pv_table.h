@@ -15,7 +15,7 @@ static unsigned int FY_6768Tbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 	/* Freq, Vproc, post_div, clk_div */
 
 	/* L */
-	{ 1700, 74, 2, 1 },
+	{ 1800, 81, 2, 1 },
 	{ 1625, 69, 2, 1 },
 	{ 1500, 63, 2, 1 },
 	{ 1450, 61, 2, 1 },
@@ -35,7 +35,7 @@ static unsigned int FY_6768Tbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 
 
     /* B */
-	{ 2000, 94, 1, 1 },
+	{ 2100, 98, 1, 1 },
 	{ 1950, 92, 1, 1 },
 	{ 1900, 90, 1, 1 },
 	{ 1850, 88, 1, 1 },
@@ -82,7 +82,7 @@ static unsigned int FY_6767Tbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 	/* Freq, Vproc, post_div, clk_div */
 
 	/* L */
-	{ 1625, 69, 2, 1 },
+	{ 1800, 78, 2, 1 },
 	{ 1500, 63, 2, 1 },
 	{ 1425, 60, 2, 1 },
 	{ 1375, 57, 2, 1 },
@@ -103,7 +103,7 @@ static unsigned int FY_6767Tbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 
 
     /* B */
-	{ 1800, 85, 1, 1 },
+	{ 2100, 99, 1, 1 },
 	{ 1740, 82, 1, 1 },
 	{ 1681, 78, 1, 1 },
 	{ 1621, 75, 1, 1 },
@@ -218,7 +218,7 @@ static unsigned int proTbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 static unsigned int FY_6768Tbl_v7[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 	/* Freq, Vproc, post_div, clk_div */
 
-	{ 1700, 68, 2, 1 }, /* L */
+	{ 1800, 78, 2, 1 }, /* L */
 	{ 1625, 61, 2, 1 },
 	{ 1500, 57, 2, 1 },
 	{ 1450, 55, 2, 1 },
@@ -237,7 +237,7 @@ static unsigned int FY_6768Tbl_v7[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 
 
 
-	{ 2000, 92, 1, 1 }, /* B */
+	{ 2100, 96, 1, 1 }, /* B */
 	{ 1950, 90, 1, 1 },
 	{ 1900, 88, 1, 1 },
 	{ 1850, 86, 1, 1 },
@@ -282,7 +282,7 @@ static unsigned int FY_6768Tbl_v7[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 static unsigned int FY_6767Tbl_v7[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 	/* Freq, Vproc, post_div, clk_div */
 
-	{ 1625, 61, 2, 1 }, /* L */
+	{ 1800, 67, 2, 1 }, /* L */
 	{ 1500, 57, 2, 1 },
 	{ 1425, 54, 2, 1 },
 	{ 1375, 52, 2, 1 },
@@ -302,7 +302,7 @@ static unsigned int FY_6767Tbl_v7[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 
 
 
-	{ 1800, 84, 1, 1 }, /* B */
+	{ 2100, 99, 1, 1 }, /* B */
 	{ 1740, 81, 1, 1 },
 	{ 1681, 77, 1, 1 },
 	{ 1621, 74, 1, 1 },
@@ -433,7 +433,7 @@ static unsigned int FY_G75Tbl[NR_FREQ * NR_MT_CPU_DVFS][ARRAY_COL_SIZE] = {
 
 
     /* B */
-	{ 2000, 94, 1, 1 },
+	{ 2100, 98, 1, 1 },
 	{ 1950, 92, 1, 1 },
 	{ 1900, 90, 1, 1 },
 	{ 1850, 88, 1, 1 },

@@ -15,7 +15,7 @@ jobs:
       - name: Set up Environment & Sync AOSP Toolchains
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3 git curl bc bison flex libssl-dev make zip nodejs python-is-python3 rsync
+          sudo apt-get install -y python3 git curl bc bison flex libssl-dev make zip nodejs python-is-python3 rsync erofs-utils
           
           mkdir -p $HOME/bin
           curl https://storage.googleapis.com/git-repo-downloads/repo > $HOME/bin/repo
@@ -123,8 +123,38 @@ jobs:
           ls -lh final_kernel/
 
 
-      - name: Upload Artifacts
+      - name: Repack boot.img and vendor_dlkm.img
+        run: |
+          DIST="out/target/product/a14m/obj/KLEAF_OBJ/dist"
+          IMAGE_GZ="$(find "$DIST" -type f -name 'Image.gz' | head -n 1)"
+          IMAGE_RAW="$(find "$DIST" -type f -name 'Image' | head -n 1)"
+          python3 .github/scripts/repack_images.py \
+            --stock-boot boot.img \
+            --image-gz "$IMAGE_GZ" \
+            --image-raw "$IMAGE_RAW" \
+            --stock-vendor-dlkm vendor_dlkm.img \
+            --modules-dir "$DIST" \
+            --out-dir final_images
+          ls -lh final_images/
+
+      - name: Upload Kernel Image
         uses: actions/upload-artifact@v4
         with:
           name: A145P-Kernel-Image-Only
           path: final_kernel/*
+
+      - name: Upload Flashable Images
+        uses: actions/upload-artifact@v4
+        with:
+          name: A145P-Flash-Images
+          path: |
+            final_images/boot.img
+            final_images/vendor_dlkm.img
+          if-no-files-found: error
+
+      - name: Upload Full Output Folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: A145P-Kernel-Out
+          path: out/
+          if-no-files-found: error
